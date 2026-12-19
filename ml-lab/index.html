@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noor Fatima — Interactive ML Lab | MATH 461</title>
+<meta name="description" content="An interactive Machine Learning laboratory by Noor Fatima for MATH 461 Fundamentals of Machine Learning at CASPAM, Bahauddin Zakariya University. Explore gradient descent, regression, kNN, trees, k-Means and PCA by changing the numbers.">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#060b21; --bg2:#0b1433; --panel:#0e1a42; --panel2:#122154;
+  --line:#243269; --line2:#2f4186;
+  --text:#eef1fc; --muted:#a9b4dc; --faint:#7e8cc0;
+  --cyan:#22d3ee; --violet:#a78bfa; --pink:#f472b6; --green:#34d399; --amber:#fbbf24; --red:#fb7185;
+  --grad:linear-gradient(120deg,var(--cyan),var(--violet));
+  --radius:18px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:400 1rem/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background-image:radial-gradient(900px 520px at 88% -6%,rgba(167,139,250,.18),transparent 60%),
+                   radial-gradient(760px 460px at -8% 6%,rgba(34,211,238,.13),transparent 60%),
+                   radial-gradient(700px 500px at 50% 108%,rgba(244,114,182,.08),transparent 60%);
+  background-repeat:no-repeat}
+h1,h2,h3,h4{line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 14px}
+a{color:var(--cyan)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--violet);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* ---------- nav ---------- */
+nav{position:sticky;top:0;z-index:20;background:rgba(6,11,33,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;min-height:62px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:700;margin-right:auto;white-space:nowrap}
+.brand i{font-style:normal;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--grad);color:#06122b;font-size:.92rem}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:.72rem;letter-spacing:.04em}
+.links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:8px 0}
+.links a{color:var(--muted);text-decoration:none;font-size:.9rem;padding:7px 11px;border-radius:8px;white-space:nowrap}
+.links a:hover{color:var(--text);background:var(--panel)}
+
+/* ---------- hero ---------- */
+.hero{padding:72px 0 44px;display:grid;grid-template-columns:1.35fr .9fr;gap:44px;align-items:center}
+.pill{display:inline-block;padding:6px 14px;border:1px solid var(--line2);border-radius:999px;background:var(--bg2);color:var(--muted);font-size:.85rem;margin-bottom:20px}
+.hero h1{font-size:clamp(2.5rem,7vw,4.4rem);letter-spacing:-.025em}
+.hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:1.12rem;margin:18px 0 26px;max-width:58ch}
+.btn{display:inline-block;padding:12px 22px;border-radius:11px;text-decoration:none;font-weight:600;margin:0 10px 10px 0;border:1px solid transparent;cursor:pointer;font-size:1rem;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.p{background:var(--grad);color:#06122b}
+.btn.s{border-color:var(--line2);color:var(--text);background:var(--bg2)}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px;max-width:560px}
+.hstat{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(11,20,51,.75)}
+.hstat b{display:block;font-size:1.55rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hstat span{color:var(--muted);font-size:.85rem}
+.orbit{justify-self:center;width:100%;max-width:360px}
+.objectives{margin-top:8px;padding:22px 24px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(150deg,rgba(34,211,238,.08),rgba(167,139,250,.1))}
+.objectives h2{font-size:1.15rem;margin-bottom:10px}
+.objectives ul{margin:0;padding-left:20px;color:var(--muted)}
+.objectives li{margin-bottom:5px}
+.objectives strong{color:var(--text);font-weight:600}
+
+/* ---------- lab map ---------- */
+.labmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0 6px}
+.labmap a{display:block;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s}
+.labmap a:hover{border-color:var(--cyan);transform:translateY(-3px)}
+.labmap .no{font-size:.78rem;font-weight:700;letter-spacing:.08em;color:var(--cyan)}
+.labmap .t{display:block;font-weight:600;margin:4px 0 2px}
+.labmap .d{color:var(--muted);font-size:.86rem}
+
+/* ---------- sections & cards ---------- */
+section{padding:58px 0 8px}
+.head{margin-bottom:26px;max-width:78ch}
+.head .kicker{color:var(--cyan);font-size:.82rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.head h2{font-size:clamp(1.8rem,4vw,2.35rem);margin-top:6px}
+.head h2::after{content:"";display:block;width:56px;height:4px;border-radius:4px;background:var(--grad);margin-top:12px}
+.head p{color:var(--muted);margin-top:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{padding:24px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+.card h3{font-size:1.18rem;margin-bottom:9px}
+.card p{color:var(--muted);font-size:.96rem}
+.card p:last-child{margin-bottom:0}
+.formula{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:13px 16px;margin:12px 0;color:var(--text);overflow-x:auto;white-space:nowrap}
+.note{border-left:3px solid var(--amber);background:rgba(251,191,36,.07);padding:12px 16px;border-radius:0 12px 12px 0;color:var(--muted);font-size:.94rem}
+.note strong{color:var(--amber)}
+
+/* ---------- labs ---------- */
+.lab{border:1px solid var(--line);border-radius:22px;background:linear-gradient(165deg,var(--panel),var(--bg2));padding:28px;margin-bottom:26px;position:relative;overflow:hidden}
+.lab::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--grad)}
+.lab-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:8px}
+.lab-head .no{color:var(--cyan);font-weight:700;letter-spacing:.1em;font-size:.85rem}
+.lab-head h3{font-size:1.55rem}
+.lab-head .tag{margin-left:auto;color:var(--violet);border:1px solid rgba(167,139,250,.45);border-radius:999px;padding:3px 12px;font-size:.82rem}
+.lab>p{color:var(--muted);max-width:82ch}
+.lab-body{display:grid;grid-template-columns:1.55fr 1fr;gap:24px;margin-top:18px;align-items:start}
+canvas.plot{width:100%;height:auto;display:block;background:#08102c;border:1px solid var(--line);border-radius:14px}
+.controls{display:grid;gap:16px}
+.ctl label{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:.94rem;margin-bottom:6px}
+.ctl label output{color:var(--cyan);font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+.ctl .hint{color:var(--faint);font-size:.85rem;margin-top:4px}
+input[type=range]{width:100%;accent-color:var(--cyan);height:28px;cursor:pointer}
+.btnrow{display:flex;flex-wrap:wrap;gap:9px}
+button.act{padding:9px 18px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-weight:600;cursor:pointer;font-size:.95rem;transition:border-color .15s,transform .15s}
+button.act:hover{border-color:var(--cyan);transform:translateY(-1px)}
+button.act.primary{background:var(--grad);color:#06122b;border-color:transparent}
+.check{display:flex;align-items:center;gap:9px;font-weight:600;font-size:.94rem;cursor:pointer}
+.check input{width:19px;height:19px;accent-color:var(--cyan)}
+.readout{background:#08102c;border:1px solid var(--line);border-radius:14px;padding:15px 17px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+.readout .ok{color:var(--green)} .readout .warn{color:var(--amber)} .readout .bad{color:var(--red)}
+.try{margin-top:16px;color:var(--muted);font-size:.94rem}
+.try strong{color:var(--cyan)}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:560px;background:var(--panel)}
+th,td{padding:12px 15px;text-align:left;border-bottom:1px solid var(--line);font-size:.95rem}
+th{background:var(--panel2);font-weight:700}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+.cm{min-width:0}
+.cm td,.cm th{text-align:center}
+.cm .tp{background:rgba(52,211,153,.16)} .cm .tn{background:rgba(34,211,238,.13)}
+.cm .fp{background:rgba(251,191,36,.15)} .cm .fn{background:rgba(251,113,133,.15)}
+
+/* ---------- artifacts / code / quiz ---------- */
+.artifact{display:flex;flex-direction:column}
+.artifact .type{color:var(--cyan);font-size:.8rem;font-weight:700;letter-spacing:.08em;margin-bottom:8px}
+.artifact p{flex:1}
+.artifact a.go{font-weight:600;text-decoration:none;margin-top:12px}
+.artifact a.go:hover{text-decoration:underline}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{padding:5px 12px;border:1px solid rgba(167,139,250,.45);color:var(--violet);border-radius:999px;font-size:.85rem}
+details.code{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:12px}
+details.code summary{cursor:pointer;padding:15px 19px;font-weight:600;list-style:none}
+details.code summary::-webkit-details-marker{display:none}
+details.code summary::after{content:"+";float:right;color:var(--cyan);font-size:1.25rem;line-height:1}
+details.code[open] summary::after{content:"−"}
+details.code pre{margin:0;padding:4px 19px 19px;overflow-x:auto}
+details.code code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem;line-height:1.6;color:#c9d6ff}
+.quiz-q{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:22px 24px;margin-bottom:16px}
+.quiz-q h4{font-size:1.05rem;margin-bottom:14px}
+.quiz-q h4 .qn{color:var(--cyan)}
+.opts{display:grid;gap:9px}
+.opts button{text-align:left;padding:11px 16px;border-radius:11px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);cursor:pointer;font-size:.97rem;transition:border-color .15s}
+.opts button:hover:not(:disabled){border-color:var(--cyan)}
+.opts button.correct{border-color:var(--green);background:rgba(52,211,153,.14)}
+.opts button.wrong{border-color:var(--red);background:rgba(251,113,133,.13)}
+.opts button:disabled{cursor:default;opacity:.92}
+.feedback{margin-top:13px;color:var(--muted);font-size:.94rem;display:none}
+.feedback.show{display:block}
+.feedback strong.ok{color:var(--green)} .feedback strong.bad{color:var(--red)}
+.quiz-bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:6px 0 20px}
+.quiz-bar .score{font-weight:700;font-size:1.1rem}
+.progress{flex:1;min-width:160px;height:10px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
+footer{margin-top:76px;padding:30px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:var(--muted)}
+@media(max-width:860px){
+  .hero{grid-template-columns:1fr;padding-top:48px}
+  .orbit{order:-1;max-width:250px;justify-self:start}
+  .lab-body{grid-template-columns:1fr}
+  .brand small{display:none}
+}
+@media(max-width:520px){.hero-stats{grid-template-columns:1fr 1fr 1fr}.hstat{padding:11px}.lab{padding:20px}}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .btn,.labmap a,button.act,.progress i{transition:none}
+  .btn:hover,.labmap a:hover,button.act:hover{transform:none}
+}
+@media print{nav,.btnrow,.quiz-bar{display:none}body{background:#fff;color:#111}.lab,.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top"><i>NF</i><span>Noor Fatima<small>INTERACTIVE ML LAB · MATH 461</small></span></a>
+    <div class="links">
+      <a href="#foundations">Foundations</a><a href="#labs">Labs</a><a href="#compare">Compare</a><a href="#artifacts">My Projects</a><a href="#code">Code</a><a href="#quiz">Quiz</a><a href="#about">About</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" id="top">
+  <header class="hero">
+    <div>
+      <span class="pill">MATH 461 · Fundamentals of Machine Learning · CASPAM, BZU Multan</span>
+      <h1>Don’t just read the algorithm. <span>Move it.</span></h1>
+      <p class="lead">Welcome to my Interactive ML Lab. Every lab on this page is alive: drag a slider, press Step, break the model on purpose — and watch the mathematics respond. That is how I learn best, so that is how I built this.</p>
+      <a class="btn p" href="#labs">Enter the labs ↓</a>
+      <a class="btn s" href="https://nfatima4112-ctrl.github.io/portfolio/">My portfolio</a>
+      <div class="hero-stats">
+        <div class="hstat"><b>7</b><span>Interactive labs</span></div>
+        <div class="hstat"><b>12</b><span>Quiz questions</span></div>
+        <div class="hstat"><b>4</b><span>Real projects linked</span></div>
+      </div>
+    </div>
+    <div class="orbit" aria-hidden="true">
+      <svg viewBox="0 0 320 300" role="presentation">
+        <defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+        <circle cx="160" cy="150" r="132" fill="none" stroke="#243269" stroke-dasharray="3 7"/>
+        <circle cx="160" cy="150" r="92" fill="none" stroke="#243269"/>
+        <g stroke="#2f4186" stroke-width="1.5">
+          <line x1="160" y1="150" x2="160" y2="18"/><line x1="160" y1="150" x2="275" y2="216"/>
+          <line x1="160" y1="150" x2="45" y2="216"/><line x1="160" y1="150" x2="252" y2="84"/>
+          <line x1="160" y1="150" x2="68" y2="84"/>
+        </g>
+        <g fill="#0b1433" stroke="#22d3ee" stroke-width="2">
+          <circle cx="160" cy="18" r="11"/><circle cx="275" cy="216" r="11"/><circle cx="45" cy="216" r="11"/>
+        </g>
+        <g fill="#0b1433" stroke="#a78bfa" stroke-width="2">
+          <circle cx="252" cy="84" r="9"/><circle cx="68" cy="84" r="9"/>
+        </g>
+        <circle cx="160" cy="150" r="58" fill="url(#hg)"/>
+        <text x="160" y="146" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="30" fill="#06122b">ML</text>
+        <text x="160" y="172" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="600" font-size="13" fill="#06122b">LAB</text>
+      </svg>
+    </div>
+  </header>
+
+  <div class="objectives">
+    <h2>Learning objectives</h2>
+    <p style="color:var(--muted)">By the end of this lab you should be able to:</p>
+    <ul>
+      <li><strong>State what each algorithm optimises</strong> — a loss, an impurity, an inertia, a variance.</li>
+      <li><strong>Predict before you peek:</strong> say how a parameter change will move the result, then test it.</li>
+      <li><strong>Spot overfitting</strong> from a growing train–test gap, and explain why it happens.</li>
+      <li><strong>Judge a model on evidence</strong> — held-out data and the right metric, not training accuracy.</li>
+    </ul>
+  </div>
+
+  <section id="labmap" aria-label="Lab map">
+    <div class="head">
+      <span class="kicker">Lab map</span>
+      <h2>Seven rooms, one idea each</h2>
+      <p>Work through them in order, or jump straight to the one you are revising. All data on this page is synthetic classroom illustration unless a project link says otherwise.</p>
+    </div>
+    <div class="labmap">
+      <a href="#lab-gd"><span class="no">LAB 01</span><span class="t">Gradient Descent</span><span class="d">Roll downhill, carefully</span></a>
+      <a href="#lab-linear"><span class="no">LAB 02</span><span class="t">Linear Regression</span><span class="d">The best-fit line</span></a>
+      <a href="#lab-logistic"><span class="no">LAB 03</span><span class="t">Logistic &amp; Threshold</span><span class="d">Probabilities, decisions</span></a>
+      <a href="#lab-knn"><span class="no">LAB 04</span><span class="t">k-Nearest Neighbours</span><span class="d">You are your neighbours</span></a>
+      <a href="#lab-tree"><span class="no">LAB 05</span><span class="t">Trees &amp; Overfitting</span><span class="d">Deeper is not better</span></a>
+      <a href="#lab-kmeans"><span class="no">LAB 06</span><span class="t">k-Means</span><span class="d">Assign, update, repeat</span></a>
+      <a href="#lab-pca"><span class="no">LAB 07</span><span class="t">PCA</span><span class="d">Find the main direction</span></a>
+    </div>
+  </section>
+
+  <section id="foundations">
+    <div class="head">
+      <span class="kicker">Before the labs</span>
+      <h2>Mathematical foundations</h2>
+      <p>Machine learning is optimisation wearing a data costume. Four ideas carry almost everything on this page.</p>
+    </div>
+    <div class="grid2">
+      <article class="card">
+        <h3>1 · Data, features and the dot product</h3>
+        <p>Each example is a vector <span class="mono">x = (x₁, …, x_d)</span> of features, and a linear model scores it with weights <span class="mono">w</span>:</p>
+        <div class="formula">ŷ = w · x + b = w₁x₁ + w₂x₂ + … + w_d x_d + b</div>
+        <p><strong>Worked example.</strong> Let <span class="mono">x = (2, 3)</span>, <span class="mono">w = (4, −1)</span>, <span class="mono">b = 0</span>. Then <span class="mono">ŷ = 8 − 3 = 5</span>. If the true answer is <span class="mono">y = 7</span>, the squared loss is <span class="mono">(7 − 5)² = 4</span> — the number training tries to shrink.</p>
+      </article>
+      <article class="card">
+        <h3>2 · Loss: one number for “how wrong”</h3>
+        <p>For <span class="mono">n</span> examples with predictions <span class="mono">ŷᵢ</span>, mean squared error averages the squared mistakes:</p>
+        <div class="formula">L(θ) = (1/n) Σᵢ (yᵢ − ŷᵢ)²</div>
+        <p>Squaring punishes big errors heavily and makes the loss smooth, so calculus can guide us. Classification uses other losses (cross-entropy in Lab 03), but the idea is identical: <em>define wrongness, then minimise it.</em></p>
+      </article>
+      <article class="card">
+        <h3>3 · Gradient descent</h3>
+        <p>The gradient <span class="mono">∇L(θ)</span> points uphill — the direction where loss grows fastest. So we step the opposite way, with step size (learning rate) <span class="mono">η</span>:</p>
+        <div class="formula">θ ← θ − η · ∇L(θ)</div>
+        <p>Continuing the example: the gradient of <span class="mono">(y − w·x)²</span> is <span class="mono">−2(y − ŷ)x = −2(2)(2, 3) = (−8, −12)</span>. With <span class="mono">η = 0.01</span>, the new weights are <span class="mono">(4.08, −0.88)</span> and the prediction moves from 5 toward 7. Lab 01 lets you feel what happens when <span class="mono">η</span> is far too large.</p>
+      </article>
+      <article class="card">
+        <h3>4 · Train, validation, test</h3>
+        <p>A model can memorise its training data and still fail on new data. So we split before fitting:</p>
+        <div class="formula">train → learn parameters · validation → choose settings · test → final honest score</div>
+        <p>Fit every transformation (scaling, imputation) on the <strong>training rows only</strong>, or information leaks from the future into training and your score flatters you. Labs 03 and 05 show why this discipline matters.</p>
+      </article>
+    </div>
+    <p class="note" style="margin-top:18px"><strong>Honesty note:</strong> every dataset generated inside these labs is synthetic and labelled as classroom illustration. The only real systems here are my linked projects in the Applied Artifacts section.</p>
+  </section>
+
+  <section id="labs">
+    <div class="head">
+      <span class="kicker">Hands on</span>
+      <h2>The interactive labs</h2>
+      <p>Each lab states the objective it optimises, gives you the controls, and reads out the numbers live. Predict first, then drag.</p>
+    </div>
+
+    <!-- LAB 1 -->
+    <article class="lab" id="lab-gd">
+      <div class="lab-head"><span class="no">LAB 01</span><h3>Gradient Descent Playground</h3><span class="tag">Optimisation</span></div>
+      <p>We minimise <span class="mono">L(x) = (x − 1.5)² + 0.5</span>, whose gradient is <span class="mono">L′(x) = 2(x − 1.5)</span>. Each step applies <span class="mono">x ← x − η·L′(x)</span>. Small <span class="mono">η</span> crawls, a good <span class="mono">η</span> glides, and <span class="mono">η &gt; 1</span> overshoots so violently that the loss explodes — divergence you can watch.</p>
+      <div class="lab-body">
+        <canvas class="plot" id="gdCanvas" width="960" height="600" role="img" aria-label="Loss curve parabola with the current point and its step trail"></canvas>
+        <div class="controls">
+          <div class="ctl">
+            <label for="gdLr">Learning rate η <output id="gdLrVal" for="gdLr">0.18</output></label>
+            <input type="range" id="gdLr" min="0.01" max="1.20" step="0.01" value="0.18">
+            <div class="hint">Try 0.05 (slow), 0.45 (fast), then 1.10 (diverges).</div>
+          </div>
+          <div class="ctl">
+            <label for="gdStart">Starting point x₀ <output id="gdStartVal" for="gdStart">-3.5</output></label>
+            <input type="range" id="gdStart" min="-4" max="4" step="0.1" value="-3.5">
+          </div>
+          <div class="btnrow">
+            <button class="act primary" id="gdStep" type="button">Step</button>
+            <button class="act" id="gdPlay" type="button">Play</button>
+            <button class="act" id="gdReset" type="button">Reset</button>
+          </div>
+          <div class="readout" id="gdRead" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="try"><strong>Try this:</strong> with η = 0.50, one step should land exactly on the minimum x = 1.5 from anywhere. Can you see why from the update rule?</p>
+    </article>
+
+    <!-- LAB 2 -->
+    <article class="lab" id="lab-linear">
+      <div class="lab-head"><span class="no">LAB 02</span><h3>Linear Regression &amp; Residuals</h3><span class="tag">Supervised · Regression</span></div>
+      <p>Synthetic classroom data from the line <span class="mono">y = 1.2 + 0.75x</span> plus noise. The fitted line is the ordinary least-squares solution — the <span class="mono">(w, b)</span> that minimises MSE. Raise the noise and watch R² fall even though the fitting method never changes.</p>
+      <div class="lab-body">
+        <canvas class="plot" id="linCanvas" width="960" height="600" role="img" aria-label="Scatter plot with fitted regression line and optional residuals"></canvas>
+        <div class="controls">
+          <div class="ctl">
+            <label for="linNoise">Noise level σ <output id="linNoiseVal" for="linNoise">1.0</output></label>
+            <input type="range" id="linNoise" min="0" max="3" step="0.1" value="1">
+          </div>
+          <label class="check"><input type="checkbox" id="linResiduals" checked> Show residuals (errors)</label>
+          <div class="btnrow"><button class="act primary" id="linRegen" type="button">Regenerate data</button></div>
+          <div class="readout" id="linRead" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="try"><strong>Try this:</strong> set σ = 0. MSE should be ~0 and R² = 1. Then regenerate a few times at σ = 2 — the fitted slope wanders around the true 0.75. That wandering is variance.</p>
+    </article>
+
+    <!-- LAB 3 -->
+    <article class="lab" id="lab-logistic">
+      <div class="lab-head"><span class="no">LAB 03</span><h3>Logistic Regression &amp; the Threshold</h3><span class="tag">Supervised · Classification</span></div>
+      <p>Logistic regression outputs a probability through the sigmoid <span class="mono">p = σ(w·x + b) = 1 / (1 + e<sup>−(w·x+b)</sup>)</span>, trained by minimising cross-entropy. But a probability is not a decision — <em>you</em> choose the threshold, and that choice trades precision against recall. The 24 labelled points below are a fixed classroom dataset.</p>
+      <div class="lab-body">
+        <canvas class="plot" id="logCanvas" width="960" height="600" role="img" aria-label="Sigmoid probability curve with labelled points and a movable threshold"></canvas>
+        <div class="controls">
+          <div class="ctl">
+            <label for="logThr">Decision threshold t <output id="logThrVal" for="logThr">0.50</output></label>
+            <input type="range" id="logThr" min="0.05" max="0.95" step="0.01" value="0.5">
+            <div class="hint">Predict “positive” when p ≥ t.</div>
+          </div>
+          <div class="tablewrap">
+            <table class="cm" aria-label="Confusion matrix">
+              <tr><th></th><th>Pred. +</th><th>Pred. −</th></tr>
+              <tr><th>Actual +</th><td class="tp" id="cmTP">–</td><td class="fn" id="cmFN">–</td></tr>
+              <tr><th>Actual −</th><td class="fp" id="cmFP">–</td><td class="tn" id="cmTN">–</td></tr>
+            </table>
+          </div>
+          <div class="readout" id="logRead" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="try"><strong>Try this:</strong> push t to 0.90 — precision rises but recall collapses (you miss real positives). For a medical screening tool, which error would you rather make?</p>
+    </article>
+
+    <!-- LAB 4 -->
+    <article class="lab" id="lab-knn">
+      <div class="lab-head"><span class="no">LAB 04</span><h3>k-Nearest Neighbours</h3><span class="tag">Supervised · Classification</span></div>
+      <p>kNN stores the training points and classifies a query <span class="mono">q</span> by majority vote of its <span class="mono">k</span> closest neighbours: <span class="mono">ŷ(q) = majority class among the k points minimising d(q, xᵢ)</span>. There is no training phase — all the work happens at prediction time. <strong>Click the plot</strong> to move the query point, or use the sliders.</p>
+      <div class="lab-body">
+        <canvas class="plot" id="knnCanvas" width="960" height="600" role="img" aria-label="Two classes of points with a movable query point and its nearest neighbours highlighted"></canvas>
+        <div class="controls">
+          <div class="ctl">
+            <label for="knnK">Neighbours k <output id="knnKVal" for="knnK">5</output></label>
+            <input type="range" id="knnK" min="1" max="15" step="2" value="5">
+            <div class="hint">Odd k avoids tied votes in two-class problems.</div>
+          </div>
+          <div class="ctl">
+            <label for="knnX">Query x <output id="knnXVal" for="knnX">5.0</output></label>
+            <input type="range" id="knnX" min="0" max="10" step="0.1" value="5">
+          </div>
+          <div class="ctl">
+            <label for="knnY">Query y <output id="knnYVal" for="knnY">5.0</output></label>
+            <input type="range" id="knnY" min="0" max="10" step="0.1" value="5">
+          </div>
+          <div class="readout" id="knnRead" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="try"><strong>Try this:</strong> park the query on the border between classes and sweep k from 1 to 15. Small k follows local noise (high variance); very large k smooths the border away (high bias).</p>
+    </article>
+
+    <!-- LAB 5 -->
+    <article class="lab" id="lab-tree">
+      <div class="lab-head"><span class="no">LAB 05</span><h3>Decision Trees, Random Forests &amp; Overfitting</h3><span class="tag">Supervised · Classification</span></div>
+      <p>A decision tree splits data recursively, choosing the split with the largest drop in <strong>Gini impurity</strong> <span class="mono">G = 2p(1 − p)</span>, where <span class="mono">p</span> is the positive-class share in a node. A pure node has G = 0; a 50/50 node has G = 0.5, the maximum. A <strong>random forest</strong> averages many trees grown on bootstrap samples with random feature subsets, cancelling individual trees’ variance — the same idea behind my Inventory Risk Classification project.</p>
+      <div class="lab-body">
+        <canvas class="plot" id="treeCanvas" width="960" height="600" role="img" aria-label="Train and test accuracy against decision tree depth, showing overfitting"></canvas>
+        <div class="controls">
+          <div class="ctl">
+            <label for="treeDepth">Tree depth <output id="treeDepthVal" for="treeDepth">4</output></label>
+            <input type="range" id="treeDepth" min="1" max="10" step="1" value="4">
+          </div>
+          <div class="ctl">
+            <label for="giniP">Node positive share p <output id="giniPVal" for="giniP">0.50</output></label>
+            <input type="range" id="giniP" min="0" max="1" step="0.05" value="0.5">
+            <div class="hint" id="giniRead" aria-live="polite"></div>
+          </div>
+          <div class="readout" id="treeRead" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="note"><strong>Classroom illustration:</strong> the accuracy curves are deterministic example data drawn to show the classic overfitting shape — they are not measurements from a real dataset.</p>
+      <p class="try"><strong>Try this:</strong> training accuracy keeps climbing with depth, but test accuracy peaks around depth 4 and then falls. The widening gap is overfitting, made visible.</p>
+    </article>
+
+    <!-- LAB 6 -->
+    <article class="lab" id="lab-kmeans">
+      <div class="lab-head"><span class="no">LAB 06</span><h3>k-Means Clustering</h3><span class="tag">Unsupervised</span></div>
+      <p>No labels here — just structure. k-Means minimises <strong>inertia</strong> <span class="mono">J = Σᵢ ‖xᵢ − μ<sub>c(i)</sub>‖²</span>, the total squared distance from points to their assigned centroid, by alternating two steps: <strong>assign</strong> each point to its nearest centroid, then <strong>update</strong> each centroid to the mean of its points. Inertia can never increase, but the result depends on where the centroids start.</p>
+      <div class="lab-body">
+        <canvas class="plot" id="kmCanvas" width="960" height="600" role="img" aria-label="Points coloured by cluster with centroid markers"></canvas>
+        <div class="controls">
+          <div class="ctl">
+            <label for="kmK">Clusters k <output id="kmKVal" for="kmK">3</output></label>
+            <input type="range" id="kmK" min="2" max="5" step="1" value="3">
+          </div>
+          <div class="btnrow">
+            <button class="act primary" id="kmStep" type="button">Step: assign</button>
+            <button class="act" id="kmReset" type="button">Reset</button>
+          </div>
+          <div class="readout" id="kmRead" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="try"><strong>Try this:</strong> step until the assignments stop changing — that is convergence. Then try k = 5: inertia drops, but is five clusters a truer story about this data, or just a finer one?</p>
+    </article>
+
+    <!-- LAB 7 -->
+    <article class="lab" id="lab-pca">
+      <div class="lab-head"><span class="no">LAB 07</span><h3>PCA — Principal Component Analysis</h3><span class="tag">Unsupervised · Dimensionality Reduction</span></div>
+      <p>PCA rotates the axes to the directions of maximum variance. For a covariance matrix <span class="mono">Σ</span> with eigenvalues <span class="mono">λ₁ ≥ λ₂</span>, the first principal component explains <span class="mono">λ₁ / (λ₁ + λ₂)</span> of the total variance. Drag the correlation and watch the cloud stretch — and PC1 claim more of the story.</p>
+      <div class="lab-body">
+        <canvas class="plot" id="pcaCanvas" width="960" height="600" role="img" aria-label="Correlated scatter plot with principal component axes drawn"></canvas>
+        <div class="controls">
+          <div class="ctl">
+            <label for="pcaRho">Correlation ρ <output id="pcaRhoVal" for="pcaRho">0.80</output></label>
+            <input type="range" id="pcaRho" min="-0.95" max="0.95" step="0.05" value="0.8">
+            <div class="hint">ρ = 0 means no linear relationship to compress.</div>
+          </div>
+          <div class="readout" id="pcaRead" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="try"><strong>Try this:</strong> at ρ = 0.95, one component explains almost everything — the 2D data is nearly 1D. At ρ = 0, PCA gains you almost nothing. Compression only works when structure exists.</p>
+    </article>
+  </section>
+
+  <section id="compare">
+    <div class="head">
+      <span class="kicker">Judging models</span>
+      <h2>Validation, metrics &amp; model comparison</h2>
+      <p>Accuracy alone can lie: if 95% of cases are negative, “always predict negative” scores 95% and catches nothing. Read the confusion matrix, and pick the metric that matches the cost of each error.</p>
+    </div>
+    <div class="grid3" style="margin-bottom:18px">
+      <article class="card"><h3>Precision</h3><div class="formula">TP / (TP + FP)</div><p>Of the cases I flagged, how many were real? Matters when false alarms are expensive.</p></article>
+      <article class="card"><h3>Recall</h3><div class="formula">TP / (TP + FN)</div><p>Of the real cases, how many did I catch? Matters when missing one is dangerous.</p></article>
+      <article class="card"><h3>F1 score</h3><div class="formula">2 · P · R / (P + R)</div><p>The harmonic mean of precision and recall — one number that punishes imbalance between them.</p></article>
+    </div>
+    <div class="tablewrap">
+      <table aria-label="Example model comparison on held-out data">
+        <thead><tr><th>Model</th><th>Family</th><th class="num">Train acc.</th><th class="num">Test acc.</th><th class="num">Gap</th><th>Reading</th></tr></thead>
+        <tbody>
+          <tr><td>Logistic regression</td><td>Linear</td><td class="num">0.86</td><td class="num">0.85</td><td class="num">0.01</td><td>Stable, honest generalisation</td></tr>
+          <tr><td>kNN (k = 1)</td><td>Instance-based</td><td class="num">1.00</td><td class="num">0.78</td><td class="num">0.22</td><td>Memorises training points</td></tr>
+          <tr><td>kNN (k = 9)</td><td>Instance-based</td><td class="num">0.89</td><td class="num">0.86</td><td class="num">0.03</td><td>Smoothing helps</td></tr>
+          <tr><td>Decision tree (depth 10)</td><td>Tree</td><td class="num">0.99</td><td class="num">0.79</td><td class="num">0.20</td><td>Classic overfitting</td></tr>
+          <tr><td>Random forest</td><td>Ensemble</td><td class="num">0.96</td><td class="num">0.90</td><td class="num">0.06</td><td>Averaging tames variance</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:16px"><strong>Classroom illustration:</strong> these figures are example data showing how to read a comparison table, not results from a real experiment. The method is the lesson: same held-out test set for every model, and watch the gap, not just the score.</p>
+  </section>
+
+  <section id="artifacts">
+    <div class="head">
+      <span class="kicker">Applied artifacts</span>
+      <h2>Where my maths meets real problems</h2>
+      <p>Theory is only half my semester. These are systems I have actually built and deployed — the labs above explain the ideas inside them.</p>
+    </div>
+    <div class="grid2">
+      <article class="card artifact">
+        <div class="type">AI APPLICATION · LIVE</div>
+        <h3>AI Smart Complaint Assistant</h3>
+        <p>A civic complaint management dashboard that tracks complaints by status and category, monitors service levels and feedback, and registers new complaints with optional voice input for AI analysis. Lab 03’s threshold thinking lives here: which complaints get flagged first?</p>
+        <div class="chips"><span class="chip">Python</span><span class="chip">Streamlit</span><span class="chip">AI Analysis</span><span class="chip">Data Dashboard</span></div>
+        <a class="go" href="https://aismartcomplaintassistant.streamlit.app/" target="_blank" rel="noopener">Open the app →</a>
+      </article>
+      <article class="card artifact">
+        <div class="type">CYBERSECURITY LAB · LIVE</div>
+        <h3>Stream Cipher Security Lab 2.0</h3>
+        <p>An interactive lab for XOR stream ciphers, encryption and decryption, keystream-reuse risks, security analysis, and a comparison with ChaCha20-Poly1305 authenticated encryption — my cryptography coursework, made touchable, in the same spirit as this page.</p>
+        <div class="chips"><span class="chip">Python</span><span class="chip">Streamlit</span><span class="chip">Cryptography</span><span class="chip">ChaCha20-Poly1305</span></div>
+        <a class="go" href="https://stream-cipher-security-lab-20.streamlit.app/" target="_blank" rel="noopener">Open the lab →</a>
+      </article>
+      <article class="card artifact">
+        <div class="type">AI APPLICATION · LIVE</div>
+        <h3>RAG AI Assistant</h3>
+        <p>A document-based assistant that lets users upload PDF files and ask questions based on their content, using TF-IDF retrieval — vectors and dot products from the Foundations section, doing real work.</p>
+        <div class="chips"><span class="chip">Python</span><span class="chip">Streamlit</span><span class="chip">Groq API</span><span class="chip">TF-IDF</span></div>
+        <a class="go" href="https://rag-ai-assistants.streamlit.app/" target="_blank" rel="noopener">Open the app →</a>
+      </article>
+      <article class="card artifact">
+        <div class="type">MACHINE LEARNING</div>
+        <h3>Inventory Risk Classification</h3>
+        <p>A machine learning project that identifies inventory risk and supports better inventory management decisions, built with a Random Forest — exactly the ensemble from Lab 05, chosen because averaging many trees resists overfitting.</p>
+        <div class="chips"><span class="chip">Python</span><span class="chip">Random Forest</span><span class="chip">Data Analysis</span></div>
+        <a class="go" href="https://nfatima4112-ctrl.github.io/portfolio/#projects">See it in my portfolio →</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="code">
+    <div class="head">
+      <span class="kicker">Python laboratory</span>
+      <h2>The same labs in scikit-learn</h2>
+      <p>Short, runnable mirrors of the interactive labs. Paste them into Jupyter or Colab and change the numbers there too.</p>
+    </div>
+    <details class="code">
+      <summary>Gradient descent from scratch (Lab 01)</summary>
+      <pre><code>import numpy as np
+
+def loss(x):        # L(x) = (x - 1.5)^2 + 0.5
+    return (x - 1.5) ** 2 + 0.5
+
+def grad(x):        # L'(x) = 2(x - 1.5)
+    return 2 * (x - 1.5)
+
+x, eta = -3.5, 0.18          # start, learning rate
+for step in range(15):
+    x = x - eta * grad(x)    # the update rule
+    print(step + 1, round(x, 4), round(loss(x), 4))
+# Try eta = 1.10 and watch it diverge.</code></pre>
+    </details>
+    <details class="code">
+      <summary>Linear &amp; logistic regression (Labs 02–03)</summary>
+      <pre><code>from sklearn.datasets import make_regression, load_iris
+from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error, classification_report
+
+X, y = make_regression(n_samples=200, n_features=1, noise=15, random_state=0)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=0)
+reg = LinearRegression().fit(X_tr, y_tr)
+print("MSE:", mean_squared_error(y_te, reg.predict(X_te)))
+
+iris = load_iris()
+X_tr, X_te, y_tr, y_te = train_test_split(
+    iris.data, iris.target, test_size=0.3, random_state=0)
+clf = LogisticRegression(max_iter=1000).fit(X_tr, y_tr)
+print(classification_report(y_te, clf.predict(X_te)))</code></pre>
+    </details>
+    <details class="code">
+      <summary>kNN, decision tree &amp; random forest (Labs 04–05)</summary>
+      <pre><code>from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+
+X, y = load_wine(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=0)
+
+models = {
+    "kNN (k=5)":      make_pipeline(StandardScaler(), KNeighborsClassifier(5)),
+    "Tree depth=3":   DecisionTreeClassifier(max_depth=3, random_state=0),
+    "Tree depth=10":  DecisionTreeClassifier(max_depth=10, random_state=0),
+    "Random forest":  RandomForestClassifier(n_estimators=300, random_state=0),
+}
+for name, model in models.items():
+    model.fit(X_tr, y_tr)
+    print(name, "train", round(model.score(X_tr, y_tr), 3),
+          "test", round(model.score(X_te, y_te), 3))</code></pre>
+    </details>
+    <details class="code">
+      <summary>k-Means &amp; PCA (Labs 06–07)</summary>
+      <pre><code>from sklearn.datasets import make_blobs, load_wine
+from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
+from sklearn.preprocessing import StandardScaler
+
+X, _ = make_blobs(n_samples=300, centers=3, random_state=0)
+km = KMeans(n_clusters=3, n_init=10, random_state=0).fit(X)
+print("inertia:", round(km.inertia_, 1))
+
+Xw, _ = load_wine(return_X_y=True)
+Xw = StandardScaler().fit_transform(Xw)   # scale before PCA
+pca = PCA(n_components=2).fit(Xw)
+print("explained variance ratio:", pca.explained_variance_ratio_.round(3))</code></pre>
+    </details>
+  </section>
+
+  <section id="quiz">
+    <div class="head">
+      <span class="kicker">Check yourself</span>
+      <h2>Assessment centre</h2>
+      <p>Twelve questions covering every lab. You get instant feedback with the reasoning — the score matters less than the “why”.</p>
+    </div>
+    <div class="quiz-bar">
+      <span class="score" id="quizScore" aria-live="polite">Score: 0 / 12</span>
+      <div class="progress" aria-hidden="true"><i id="quizProgress"></i></div>
+      <button class="act" id="quizRestart" type="button">Restart quiz</button>
+    </div>
+    <div id="quizBox"></div>
+  </section>
+
+  <section id="about">
+    <div class="head">
+      <span class="kicker">About this lab</span>
+      <h2>About, references &amp; AI-use declaration</h2>
+    </div>
+    <div class="grid2">
+      <article class="card">
+        <h3>About me</h3>
+        <p>I am <strong>Noor Fatima</strong> (BSE-23-02), a BS Mathematics student in my 7th semester (Evening) at the Centre for Advanced Studies in Pure and Applied Mathematics (CASPAM), Bahauddin Zakariya University, Multan. My goal is a career in AI/ML Engineering and Data Analytics, and this lab was built for <strong>MATH 461 — Fundamentals of Machine Learning</strong>.</p>
+        <p>Everything interactive on this page runs locally in your browser. The datasets inside the labs are synthetic classroom illustrations; my deployed projects are linked in the Applied Artifacts section.</p>
+        <p><a href="https://nfatima4112-ctrl.github.io/portfolio/">← Back to my portfolio</a></p>
+      </article>
+      <article class="card">
+        <h3>References</h3>
+        <p>Concepts and code follow the official documentation and standard course material:</p>
+        <ul style="color:var(--muted);padding-left:20px;margin:0">
+          <li><a href="https://scikit-learn.org/stable/user_guide.html" target="_blank" rel="noopener">scikit-learn User Guide</a></li>
+          <li><a href="https://scikit-learn.org/stable/modules/linear_model.html" target="_blank" rel="noopener">scikit-learn — Linear Models</a></li>
+          <li><a href="https://scikit-learn.org/stable/modules/neighbors.html" target="_blank" rel="noopener">scikit-learn — Nearest Neighbours</a></li>
+          <li><a href="https://scikit-learn.org/stable/modules/tree.html" target="_blank" rel="noopener">scikit-learn — Decision Trees</a></li>
+          <li><a href="https://scikit-learn.org/stable/modules/clustering.html" target="_blank" rel="noopener">scikit-learn — Clustering</a></li>
+          <li><a href="https://scikit-learn.org/stable/modules/decomposition.html" target="_blank" rel="noopener">scikit-learn — PCA &amp; Decomposition</a></li>
+          <li><a href="https://scikit-learn.org/stable/modules/model_evaluation.html" target="_blank" rel="noopener">scikit-learn — Model Evaluation</a></li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>AI-use declaration</h3>
+        <p>An AI assistant helped me build this website — its layout, interactive code and draft explanations. The design choices, project selection and final content are mine to review, understand and defend: I can explain every lab on this page, and I have checked the mathematics (update rules, Gini impurity, inertia, explained variance) against my course material.</p>
+        <p>Where data is synthetic or illustrative, the page says so. No results on this page are presented as real-world measurements unless they come from my linked, deployed projects.</p>
+      </article>
+      <article class="card">
+        <h3>How to use this lab for revision</h3>
+        <p>For each lab: read the objective it optimises, <em>predict</em> what a slider will do before touching it, then check. Finish with the quiz, and revisit any lab whose question you missed. Ten honest minutes per lab beats an hour of rereading notes.</p>
+        <p>Good luck — and may your learning rate always be well chosen. 🌙</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© Noor Fatima · BSE-23-02 · MATH 461 Interactive ML Lab · CASPAM, BZU Multan</span>
+    <a href="https://nfatima4112-ctrl.github.io/portfolio/">Portfolio ↗</a>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const CYAN="#22d3ee", VIOLET="#a78bfa", PINK="#f472b6", GREEN="#34d399",
+      AMBER="#fbbf24", RED="#fb7185", TEXT="#eef1fc", MUTED="#a9b4dc", GRID="#1c2a5e";
+const fmt = (v,d=2) => (Math.abs(v)>=1e6 ? v.toExponential(2) : Number(v).toFixed(d));
+
+function mulberry32(seed){
+  return function(){
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function gauss(rng){ /* approx. standard normal */
+  return (rng()+rng()+rng()+rng()-2) * 1.15;
+}
+function plot(id){
+  const canvas = $(id), ctx = canvas.getContext("2d");
+  const W = 640, H = 400;
+  ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  ctx.fillStyle = "#08102c"; ctx.fillRect(0,0,W,H);
+  return {canvas, ctx, W, H};
+}
+function mapper(p, xmin, xmax, ymin, ymax){
+  const L=52, R=18, T=18, B=42, w=p.W-L-R, h=p.H-T-B;
+  const X = v => L + (v-xmin)/(xmax-xmin)*w;
+  const Y = v => T + (ymax-v)/(ymax-ymin)*h;
+  const ctx=p.ctx;
+  ctx.strokeStyle=GRID; ctx.lineWidth=1; ctx.fillStyle=MUTED;
+  ctx.font="12px system-ui,sans-serif"; ctx.textAlign="center";
+  for(let i=0;i<=5;i++){
+    const vx=xmin+(xmax-xmin)*i/5, vy=ymin+(ymax-ymin)*i/5;
+    ctx.beginPath(); ctx.moveTo(X(vx),T); ctx.lineTo(X(vx),T+h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(L,Y(vy)); ctx.lineTo(L+w,Y(vy)); ctx.stroke();
+    ctx.fillText(fmt(vx, Math.abs(xmax-xmin)<=2?2:1), X(vx), p.H-24);
+    ctx.textAlign="right"; ctx.fillText(fmt(vy, Math.abs(ymax-ymin)<=2?2:1), L-7, Y(vy)+4);
+    ctx.textAlign="center";
+  }
+  ctx.strokeStyle="#2f4186"; ctx.strokeRect(L,T,w,h);
+  return {X,Y,L,R,T,B,w,h,
+    invX:px => xmin + (px-L)/w*(xmax-xmin),
+    invY:py => ymax - (py-T)/h*(ymax-ymin)};
+}
+function dot(ctx,x,y,r,color,stroke){
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle=color; ctx.fill();
+  if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=2; ctx.stroke(); }
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.beginPath(); ctx.setLineDash(dash||[]);
+  ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+  ctx.strokeStyle=color; ctx.lineWidth=width||2; ctx.stroke(); ctx.setLineDash([]);
+}
+function label(ctx,text,x,y,color,align){
+  ctx.fillStyle=color||MUTED; ctx.font="600 13px system-ui,sans-serif";
+  ctx.textAlign=align||"left"; ctx.fillText(text,x,y);
+}
+
+/* ================= Lab 01 · Gradient Descent ================= */
+const gdLoss = x => (x-1.5)*(x-1.5) + 0.5;
+const gdGrad = x => 2*(x-1.5);
+let gd = {x:-3.5, step:0, trail:[-3.5], timer:null};
+function gdDraw(){
+  const p=plot("gdCanvas"), m=mapper(p,-5,5,0,16), ctx=p.ctx;
+  ctx.beginPath();
+  for(let i=0;i<=200;i++){ const x=-5+10*i/200, y=Math.min(gdLoss(x),16);
+    i?ctx.lineTo(m.X(x),m.Y(y)):ctx.moveTo(m.X(x),m.Y(y)); }
+  ctx.strokeStyle=VIOLET; ctx.lineWidth=3; ctx.stroke();
+  line(ctx,m.X(1.5),m.Y(0),m.X(1.5),m.Y(16),GRID,1,[5,5]);
+  dot(ctx,m.X(1.5),m.Y(0.5),5,GREEN,"#06122b");
+  label(ctx,"minimum x = 1.5",m.X(1.5)+10,m.Y(1.4),GREEN);
+  ctx.beginPath();
+  gd.trail.forEach((x,i)=>{ const cx=m.X(Math.max(-5,Math.min(5,x))),
+    cy=m.Y(Math.min(gdLoss(x),16)); i?ctx.lineTo(cx,cy):ctx.moveTo(cx,cy); });
+  ctx.strokeStyle=AMBER; ctx.lineWidth=2; ctx.stroke();
+  gd.trail.forEach(x=>dot(ctx,m.X(Math.max(-5,Math.min(5,x))),m.Y(Math.min(gdLoss(x),16)),4,AMBER));
+  if(Math.abs(gd.x)<=5) dot(ctx,m.X(gd.x),m.Y(Math.min(gdLoss(gd.x),16)),8,CYAN,"#ffffff");
+  label(ctx,"L(x) = (x − 1.5)² + 0.5",m.L+8,m.T+18,TEXT);
+  const lr=parseFloat($("gdLr").value);
+  let status, cls;
+  if(Math.abs(gd.x)>50){ status="DIVERGED — loss exploding. Reset and lower η."; cls="bad"; }
+  else if(Math.abs(gdGrad(gd.x))<0.01 && gd.step>0){ status="Converged ✓ gradient ≈ 0"; cls="ok"; }
+  else if(lr>1){ status="η > 1: each step overshoots further — watch it diverge"; cls="warn"; }
+  else if(lr>=0.4){ status="Fast approach — big, confident steps"; cls="ok"; }
+  else { status="Steady descent toward the minimum"; cls="ok"; }
+  $("gdRead").innerHTML =
+    "step = "+gd.step+"    η = "+fmt(lr)+"\n"+
+    "x = "+fmt(gd.x,4)+"    L(x) = "+fmt(gdLoss(gd.x),4)+"\n"+
+    "gradient L′(x) = "+fmt(gdGrad(gd.x),4)+"\n"+
+    "<span class=\""+cls+"\">"+status+"</span>";
+}
+function gdStepOnce(){
+  const lr=parseFloat($("gdLr").value);
+  gd.x = gd.x - lr*gdGrad(gd.x);
+  gd.step++; gd.trail.push(gd.x);
+  if(gd.trail.length>60) gd.trail.shift();
+  if(Math.abs(gd.x)>1e7) gdStop();
+  gdDraw();
+}
+function gdStop(){
+  if(gd.timer){ clearInterval(gd.timer); gd.timer=null; $("gdPlay").textContent="Play"; }
+}
+function gdReset(){
+  gdStop();
+  gd.x=parseFloat($("gdStart").value); gd.step=0; gd.trail=[gd.x];
+  gdDraw();
+}
+$("gdLr").addEventListener("input",e=>{ $("gdLrVal").textContent=fmt(parseFloat(e.target.value)); gdDraw(); });
+$("gdStart").addEventListener("input",e=>{ $("gdStartVal").textContent=fmt(parseFloat(e.target.value),1); gdReset(); });
+$("gdStep").addEventListener("click",gdStepOnce);
+$("gdReset").addEventListener("click",gdReset);
+$("gdPlay").addEventListener("click",()=>{
+  if(gd.timer){ gdStop(); return; }
+  $("gdPlay").textContent="Pause";
+  gd.timer=setInterval(gdStepOnce,420);
+});
+
+/* ================= Lab 02 · Linear Regression ================= */
+let linSeed=7, linData=[];
+function linGenerate(){
+  const rng=mulberry32(linSeed), noise=parseFloat($("linNoise").value);
+  linData=[];
+  for(let i=0;i<36;i++){
+    const x=rng()*10;
+    linData.push({x, y:1.2+0.75*x+gauss(rng)*noise});
+  }
+}
+function linDraw(){
+  const n=linData.length;
+  const mx=linData.reduce((s,d)=>s+d.x,0)/n, my=linData.reduce((s,d)=>s+d.y,0)/n;
+  let sxy=0,sxx=0;
+  linData.forEach(d=>{ sxy+=(d.x-mx)*(d.y-my); sxx+=(d.x-mx)*(d.x-mx); });
+  const w=sxy/sxx, b=my-w*mx;
+  let ssRes=0, ssTot=0;
+  linData.forEach(d=>{ const yh=w*d.x+b; ssRes+=(d.y-yh)**2; ssTot+=(d.y-my)**2; });
+  const mse=ssRes/n, r2=ssTot===0?1:1-ssRes/ssTot;
+  const p=plot("linCanvas"), m=mapper(p,0,10,-2,12), ctx=p.ctx;
+  line(ctx,m.X(0),m.Y(1.2),m.X(10),m.Y(1.2+7.5),MUTED,2,[6,5]);
+  label(ctx,"true line",m.X(8.1),m.Y(1.2+0.75*8.1)-10,MUTED);
+  if($("linResiduals").checked)
+    linData.forEach(d=>line(ctx,m.X(d.x),m.Y(d.y),m.X(d.x),m.Y(w*d.x+b),"rgba(251,191,36,.55)",1.5));
+  line(ctx,m.X(0),m.Y(b),m.X(10),m.Y(w*10+b),CYAN,3);
+  label(ctx,"fitted line",m.X(0.3),m.Y(b+0.3*w)-12,CYAN);
+  linData.forEach(d=>dot(ctx,m.X(d.x),m.Y(Math.max(-2,Math.min(12,d.y))),5,VIOLET,"#0b1433"));
+  $("linRead").innerHTML =
+    "fitted:  ŷ = "+fmt(w,3)+"x + "+fmt(b,3)+"\n"+
+    "true:    y = 0.750x + 1.200\n"+
+    "MSE = "+fmt(mse,3)+"    R² = "+fmt(r2,3)+"\n"+
+    "<span class=\""+(r2>0.8?"ok":r2>0.5?"warn":"bad")+"\">"+
+    (r2>0.8?"Strong fit — the line explains most variance.":
+     r2>0.5?"Moderate fit — noise is competing with signal.":
+              "Weak fit — noise dominates. More data would help.")+"</span>";
+}
+$("linNoise").addEventListener("input",e=>{
+  $("linNoiseVal").textContent=fmt(parseFloat(e.target.value),1);
+  linGenerate(); linDraw();
+});
+$("linResiduals").addEventListener("change",linDraw);
+$("linRegen").addEventListener("click",()=>{ linSeed+=13; linGenerate(); linDraw(); });
+
+/* ================= Lab 03 · Logistic & Threshold ================= */
+const LOG_DATA=[
+  [0.8,0],[1.4,0],[1.9,0],[2.3,0],[2.8,0],[3.1,0],[3.4,1],[3.7,0],
+  [4.0,0],[4.2,1],[4.5,0],[4.8,1],[5.1,0],[5.3,1],[5.6,1],[5.9,0],
+  [6.2,1],[6.5,1],[6.9,1],[7.2,0],[7.6,1],[8.0,1],[8.5,1],[9.1,1]
+].map(([x,y])=>({x,y}));
+const sigmoid=z=>1/(1+Math.exp(-z));
+function logDraw(){
+  const t=parseFloat($("logThr").value);
+  const prob=x=>sigmoid(1.35*(x-5));
+  let TP=0,FP=0,TN=0,FN=0;
+  LOG_DATA.forEach(d=>{ const pred=prob(d.x)>=t?1:0;
+    if(pred&&d.y)TP++; else if(pred&&!d.y)FP++; else if(!pred&&d.y)FN++; else TN++; });
+  const prec=TP+FP?TP/(TP+FP):0, rec=TP+FN?TP/(TP+FN):0;
+  const f1=prec+rec?2*prec*rec/(prec+rec):0, acc=(TP+TN)/LOG_DATA.length;
+  const p=plot("logCanvas"), m=mapper(p,0,10,0,1), ctx=p.ctx;
+  ctx.beginPath();
+  for(let i=0;i<=200;i++){ const x=10*i/200;
+    i?ctx.lineTo(m.X(x),m.Y(prob(x))):ctx.moveTo(m.X(x),m.Y(prob(x))); }
+  ctx.strokeStyle=VIOLET; ctx.lineWidth=3; ctx.stroke();
+  line(ctx,m.X(0),m.Y(t),m.X(10),m.Y(t),AMBER,2,[7,5]);
+  label(ctx,"threshold t = "+fmt(t),m.X(0.2),m.Y(t)-9,AMBER);
+  const boundary=5+Math.log(t/(1-t))/1.35;
+  if(boundary>0&&boundary<10){
+    line(ctx,m.X(boundary),m.Y(0),m.X(boundary),m.Y(1),CYAN,2,[4,5]);
+    label(ctx,"decision boundary x = "+fmt(boundary,1),m.X(boundary)+8,m.Y(0.94),CYAN);
+  }
+  LOG_DATA.forEach((d,i)=>{
+    const jitter=((i%3)-1)*0.035, y=d.y?0.93+jitter:0.07+jitter;
+    const wrong=(prob(d.x)>=t?1:0)!==d.y;
+    dot(ctx,m.X(d.x),m.Y(y),6,d.y?PINK:CYAN,wrong?RED:"#0b1433");
+  });
+  label(ctx,"● actual positive",m.X(7.4),m.Y(0.16),PINK);
+  label(ctx,"● actual negative",m.X(7.4),m.Y(0.07),CYAN);
+  label(ctx,"red ring = misclassified",m.X(0.2),m.Y(0.07),RED);
+  $("cmTP").textContent=TP; $("cmFN").textContent=FN;
+  $("cmFP").textContent=FP; $("cmTN").textContent=TN;
+  $("logRead").innerHTML =
+    "precision = "+fmt(prec,3)+"   recall = "+fmt(rec,3)+"\n"+
+    "F1 = "+fmt(f1,3)+"          accuracy = "+fmt(acc,3)+"\n"+
+    "<span class=\"warn\">Raising t ↑ precision, ↓ recall. There is no free lunch — only a choice.</span>";
+}
+$("logThr").addEventListener("input",e=>{
+  $("logThrVal").textContent=fmt(parseFloat(e.target.value)); logDraw();
+});
+
+/* ================= Lab 04 · kNN ================= */
+const KNN_DATA=(()=>{
+  const rng=mulberry32(42), pts=[];
+  for(let i=0;i<18;i++) pts.push({x:Math.max(0.3,Math.min(9.7,3+gauss(rng)*1.05)),
+                                   y:Math.max(0.3,Math.min(9.7,6.6+gauss(rng)*1.05)), c:0});
+  for(let i=0;i<18;i++) pts.push({x:Math.max(0.3,Math.min(9.7,7+gauss(rng)*1.05)),
+                                   y:Math.max(0.3,Math.min(9.7,3.4+gauss(rng)*1.05)), c:1});
+  return pts;
+})();
+let knnMap=null;
+function knnDraw(){
+  const k=parseInt($("knnK").value,10);
+  const q={x:parseFloat($("knnX").value), y:parseFloat($("knnY").value)};
+  const sorted=[...KNN_DATA].map(d=>({...d,dist:Math.hypot(d.x-q.x,d.y-q.y)}))
+                            .sort((a,b)=>a.dist-b.dist);
+  const neigh=sorted.slice(0,k);
+  const votes=[0,0]; neigh.forEach(d=>votes[d.c]++);
+  const pred=votes[1]>votes[0]?1:0;
+  const p=plot("knnCanvas"), m=mapper(p,0,10,0,10), ctx=p.ctx;
+  knnMap=m;
+  neigh.forEach(d=>line(ctx,m.X(q.x),m.Y(q.y),m.X(d.x),m.Y(d.y),
+                        d.c?"rgba(244,114,182,.6)":"rgba(34,211,238,.6)",1.5));
+  KNN_DATA.forEach(d=>dot(ctx,m.X(d.x),m.Y(d.y),6,d.c?PINK:CYAN,"#0b1433"));
+  neigh.forEach(d=>dot(ctx,m.X(d.x),m.Y(d.y),9,"rgba(0,0,0,0)","#ffffff"));
+  const qx=m.X(q.x), qy=m.Y(q.y);
+  ctx.beginPath();
+  ctx.moveTo(qx,qy-13); ctx.lineTo(qx+13,qy); ctx.lineTo(qx,qy+13); ctx.lineTo(qx-13,qy);
+  ctx.closePath(); ctx.fillStyle="#ffffff"; ctx.fill();
+  ctx.strokeStyle=pred?PINK:CYAN; ctx.lineWidth=3; ctx.stroke();
+  label(ctx,"◆ query — click plot to move",m.L+8,m.T+18,TEXT);
+  label(ctx,"● class A",m.X(0.3),m.Y(9.55),CYAN);
+  label(ctx,"● class B",m.X(8.6),m.Y(0.45),PINK);
+  $("knnRead").innerHTML =
+    "k = "+k+"   query = ("+fmt(q.x,1)+", "+fmt(q.y,1)+")\n"+
+    "votes:  class A = "+votes[0]+"   class B = "+votes[1]+"\n"+
+    "prediction: <span class=\"ok\">class "+(pred?"B":"A")+"</span>"+
+    "  ("+fmt(Math.max(...votes)/k*100,0)+"% of neighbours)";
+}
+["knnK","knnX","knnY"].forEach(id=>$(id).addEventListener("input",()=>{
+  $("knnKVal").textContent=$("knnK").value;
+  $("knnXVal").textContent=fmt(parseFloat($("knnX").value),1);
+  $("knnYVal").textContent=fmt(parseFloat($("knnY").value),1);
+  knnDraw();
+}));
+$("knnCanvas").addEventListener("click",e=>{
+  if(!knnMap) return;
+  const r=e.target.getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width*640, py=(e.clientY-r.top)/r.height*400;
+  const x=Math.max(0,Math.min(10,knnMap.invX(px)));
+  const y=Math.max(0,Math.min(10,knnMap.invY(py)));
+  $("knnX").value=x; $("knnY").value=y;
+  $("knnXVal").textContent=fmt(x,1); $("knnYVal").textContent=fmt(y,1);
+  knnDraw();
+});
+
+/* ================= Lab 05 · Trees & Overfitting ================= */
+const TREE_TRAIN=[0.72,0.79,0.84,0.88,0.91,0.94,0.96,0.98,0.99,0.995];
+const TREE_TEST =[0.70,0.77,0.83,0.86,0.85,0.83,0.81,0.78,0.75,0.72];
+function treeDraw(){
+  const depth=parseInt($("treeDepth").value,10);
+  const p=plot("treeCanvas"), m=mapper(p,1,10,0.6,1.02), ctx=p.ctx;
+  const series=(arr,color,name)=>{
+    ctx.beginPath();
+    arr.forEach((v,i)=>{ const x=m.X(i+1),y=m.Y(v); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+    ctx.strokeStyle=color; ctx.lineWidth=3; ctx.stroke();
+    arr.forEach((v,i)=>dot(ctx,m.X(i+1),m.Y(v),4.5,color,"#0b1433"));
+    label(ctx,name,m.X(9.95),m.Y(arr[9])+ (name==="train"?-12:20),color,"right");
+  };
+  line(ctx,m.X(depth),m.Y(0.6),m.X(depth),m.Y(1.02),AMBER,2,[5,5]);
+  series(TREE_TRAIN,CYAN,"train");
+  series(TREE_TEST,PINK,"test");
+  dot(ctx,m.X(depth),m.Y(TREE_TRAIN[depth-1]),8,"rgba(0,0,0,0)","#ffffff");
+  dot(ctx,m.X(depth),m.Y(TREE_TEST[depth-1]),8,"rgba(0,0,0,0)","#ffffff");
+  label(ctx,"accuracy vs depth (illustration)",m.L+8,m.T+18,TEXT);
+  const tr=TREE_TRAIN[depth-1], te=TREE_TEST[depth-1], gap=tr-te;
+  const verdict = depth<=2 ? "Underfitting — too simple to capture the pattern."
+    : depth<=5 ? "Sweet spot — strong test score, modest gap."
+    : "Overfitting — memorising training noise; test score falling.";
+  $("treeRead").innerHTML =
+    "depth = "+depth+"\n"+
+    "train accuracy = "+fmt(tr,3)+"\n"+
+    "test accuracy  = "+fmt(te,3)+"\n"+
+    "generalisation gap = "+fmt(gap,3)+"\n"+
+    "<span class=\""+(depth<=5&&depth>=3?"ok":"warn")+"\">"+verdict+"</span>";
+  const gp=parseFloat($("giniP").value), gini=2*gp*(1-gp);
+  $("giniRead").textContent="Gini G = 2p(1−p) = "+fmt(gini,3)+
+    (gini===0?" — pure node, no split needed.":
+     gini>=0.49?" — maximum impurity, a perfect split could gain 0.5.":
+     " — a split into pure children would gain "+fmt(gini,3)+".");
+}
+$("treeDepth").addEventListener("input",e=>{ $("treeDepthVal").textContent=e.target.value; treeDraw(); });
+$("giniP").addEventListener("input",e=>{ $("giniPVal").textContent=fmt(parseFloat(e.target.value)); treeDraw(); });
+
+/* ================= Lab 06 · k-Means ================= */
+const KM_POINTS=(()=>{
+  const rng=mulberry32(99), pts=[];
+  [[2.6,7.2],[7.4,7.0],[5.0,2.8]].forEach(([cx,cy])=>{
+    for(let i=0;i<20;i++)
+      pts.push({x:Math.max(0.3,Math.min(9.7,cx+gauss(rng)*0.85)),
+                y:Math.max(0.3,Math.min(9.7,cy+gauss(rng)*0.85))});
+  });
+  return pts;
+})();
+const KM_COLORS=[CYAN,PINK,GREEN,AMBER,VIOLET];
+const KM_INIT=[[2,8.4],[8.2,8.2],[5,1.6],[1.8,2],[8.4,2.4]];
+let km={centroids:[],assign:null,prev:null,phase:"assign",iter:0,converged:false};
+function kmReset(){
+  const k=parseInt($("kmK").value,10);
+  km={centroids:KM_INIT.slice(0,k).map(([x,y])=>({x,y})),
+      assign:null,prev:null,phase:"assign",iter:0,converged:false};
+  $("kmStep").textContent="Step: assign";
+  kmDraw();
+}
+function kmInertia(){
+  let total=0;
+  KM_POINTS.forEach((pt,i)=>{
+    const c=km.assign?km.centroids[km.assign[i]]
+      :km.centroids.reduce((best,c)=>Math.hypot(pt.x-c.x,pt.y-c.y)<Math.hypot(pt.x-best.x,pt.y-best.y)?c:best);
+    total+=(pt.x-c.x)**2+(pt.y-c.y)**2;
+  });
+  return total;
+}
+function kmDraw(){
+  const p=plot("kmCanvas"), m=mapper(p,0,10,0,10), ctx=p.ctx;
+  KM_POINTS.forEach((pt,i)=>{
+    const color=km.assign?KM_COLORS[km.assign[i]]:"#5b6ca8";
+    dot(ctx,m.X(pt.x),m.Y(pt.y),6,color,"#0b1433");
+  });
+  km.centroids.forEach((c,i)=>{
+    const x=m.X(c.x), y=m.Y(c.y);
+    line(ctx,x-11,y-11,x+11,y+11,"#ffffff",3.5);
+    line(ctx,x-11,y+11,x+11,y-11,"#ffffff",3.5);
+    line(ctx,x-8,y-8,x+8,y+8,KM_COLORS[i],2);
+    line(ctx,x-8,y+8,x+8,y-8,KM_COLORS[i],2);
+  });
+  label(ctx,"✕ = centroid",m.L+8,m.T+18,TEXT);
+  const sizes=km.centroids.map((_,i)=>km.assign?km.assign.filter(a=>a===i).length:0);
+  $("kmRead").innerHTML =
+    "k = "+km.centroids.length+"   iteration = "+km.iter+"\n"+
+    "cluster sizes: "+(km.assign?sizes.join(", "):"not assigned yet")+"\n"+
+    "inertia J = "+fmt(kmInertia(),1)+"\n"+
+    (km.converged
+      ? "<span class=\"ok\">Converged ✓ assignments no longer change.</span>"
+      : "<span class=\"warn\">Next: "+km.phase+" step.</span> Inertia never increases.");
+}
+$("kmStep").addEventListener("click",()=>{
+  if(km.phase==="assign"){
+    const next=KM_POINTS.map(pt=>{
+      let best=0,bd=Infinity;
+      km.centroids.forEach((c,i)=>{ const d=(pt.x-c.x)**2+(pt.y-c.y)**2;
+        if(d<bd){bd=d;best=i;} });
+      return best;
+    });
+    if(km.prev && next.every((a,i)=>a===km.prev[i])) km.converged=true;
+    km.prev=km.assign; km.assign=next; km.phase="update";
+    $("kmStep").textContent="Step: update centroids";
+  }else{
+    km.centroids=km.centroids.map((c,i)=>{
+      const members=KM_POINTS.filter((_,j)=>km.assign[j]===i);
+      if(!members.length) return c;
+      return {x:members.reduce((s,pt)=>s+pt.x,0)/members.length,
+              y:members.reduce((s,pt)=>s+pt.y,0)/members.length};
+    });
+    km.iter++; km.phase="assign";
+    $("kmStep").textContent="Step: assign";
+  }
+  kmDraw();
+});
+$("kmK").addEventListener("input",e=>{ $("kmKVal").textContent=e.target.value; kmReset(); });
+$("kmReset").addEventListener("click",kmReset);
+
+/* ================= Lab 07 · PCA ================= */
+const PCA_BASE=(()=>{
+  const rng=mulberry32(1234), pts=[];
+  for(let i=0;i<90;i++) pts.push({z1:gauss(rng), z2:gauss(rng)});
+  return pts;
+})();
+function pcaDraw(){
+  const rho=parseFloat($("pcaRho").value);
+  const pts=PCA_BASE.map(({z1,z2})=>({
+    x:z1*1.55,
+    y:(rho*z1+Math.sqrt(Math.max(0,1-rho*rho))*z2)*1.55
+  }));
+  const n=pts.length;
+  const mx=pts.reduce((s,d)=>s+d.x,0)/n, my=pts.reduce((s,d)=>s+d.y,0)/n;
+  let a=0,b=0,d2=0;
+  pts.forEach(pt=>{ a+=(pt.x-mx)**2; b+=(pt.x-mx)*(pt.y-my); d2+=(pt.y-my)**2; });
+  a/=n; b/=n; d2/=n;
+  const disc=Math.sqrt(((a-d2)/2)**2+b*b);
+  const l1=(a+d2)/2+disc, l2=Math.max(0,(a+d2)/2-disc);
+  let v1;
+  if(Math.abs(b)>1e-9){ v1={x:l1-d2,y:b}; }
+  else v1 = a>=d2 ? {x:1,y:0} : {x:0,y:1};
+  const norm=Math.hypot(v1.x,v1.y)||1; v1={x:v1.x/norm,y:v1.y/norm};
+  const v2={x:-v1.y,y:v1.x};
+  const p=plot("pcaCanvas"), m=mapper(p,-5,5,-5,5), ctx=p.ctx;
+  pts.forEach(pt=>dot(ctx,m.X(Math.max(-5,Math.min(5,pt.x))),
+                        m.Y(Math.max(-5,Math.min(5,pt.y))),5,VIOLET,"#0b1433"));
+  const drawAxis=(v,lam,color,name)=>{
+    const s=2.2*Math.sqrt(Math.max(lam,0.0001));
+    line(ctx,m.X(mx-v.x*s),m.Y(my-v.y*s),m.X(mx+v.x*s),m.Y(my+v.y*s),color,3.5);
+    label(ctx,name,m.X(mx+v.x*s)+8,m.Y(my+v.y*s)-6,color);
+  };
+  drawAxis(v1,l1,CYAN,"PC1");
+  drawAxis(v2,l2,PINK,"PC2");
+  dot(ctx,m.X(mx),m.Y(my),6,"#ffffff","#06122b");
+  const explained=l1/(l1+l2);
+  $("pcaRead").innerHTML =
+    "ρ = "+fmt(rho)+"   λ₁ = "+fmt(l1,2)+"   λ₂ = "+fmt(l2,2)+"\n"+
+    "PC1 explains "+fmt(explained*100,1)+"% of variance\n"+
+    "PC2 explains "+fmt((1-explained)*100,1)+"% of variance\n"+
+    "<span class=\""+(explained>0.85?"ok":explained>0.65?"warn":"bad")+"\">"+
+    (explained>0.85?"Nearly one-dimensional — 1 component is enough.":
+     explained>0.65?"Useful compression, but PC2 still carries signal.":
+                    "Little structure to compress — keep both dimensions.")+"</span>";
+}
+$("pcaRho").addEventListener("input",e=>{
+  $("pcaRhoVal").textContent=fmt(parseFloat(e.target.value)); pcaDraw();
+});
+
+/* ================= Quiz ================= */
+const QUIZ=[
+  {q:"Gradient descent moves parameters in which direction?",
+   opts:["Along the gradient, uphill","Opposite the gradient, downhill","Randomly until loss falls","Toward the largest weight"],
+   a:1, why:"The gradient points where loss grows fastest, so θ ← θ − η∇L steps the other way."},
+  {q:"In Lab 01, what happens when the learning rate η is far too large?",
+   opts:["Convergence is guaranteed faster","Steps overshoot and the loss can diverge","The gradient becomes zero","Nothing changes"],
+   a:1, why:"Each step jumps past the minimum by more than the last — divergence, as η > 1 showed."},
+  {q:"As noise σ rises in Lab 02, what typically happens to R²?",
+   opts:["It rises toward 1","It stays exactly the same","It falls — noise explains more of the variance","It becomes negative immediately"],
+   a:2, why:"R² is the share of variance the line explains; more noise means a smaller share."},
+  {q:"Raising the decision threshold t in Lab 03 usually…",
+   opts:["Raises both precision and recall","Raises precision, lowers recall","Lowers precision, raises recall","Changes neither"],
+   a:1, why:"Fewer, surer positives are flagged: precision up, but real positives get missed — recall down."},
+  {q:"Precision is defined as…",
+   opts:["TP / (TP + FN)","TP / (TP + FP)","(TP + TN) / all cases","FP / (FP + TN)"],
+   a:1, why:"Precision asks: of everything I flagged positive, what fraction truly was?"},
+  {q:"Why can k = 1 in kNN overfit?",
+   opts:["It averages too many points","It copies the single nearest training point, noise included","It cannot make predictions","It uses no distance measure"],
+   a:1, why:"One neighbour means every noisy label carves its own region — high variance."},
+  {q:"A node with positive share p = 0.5 has Gini impurity…",
+   opts:["0","0.25","0.5 — the maximum","1"],
+   a:2, why:"G = 2p(1−p) = 2(0.5)(0.5) = 0.5. Pure nodes (p = 0 or 1) have G = 0."},
+  {q:"A random forest usually beats a single deep tree because…",
+   opts:["It uses deeper trees","Averaging many varied trees cancels variance","It memorises the test set","It needs no training data"],
+   a:1, why:"Bootstrap samples plus random feature subsets decorrelate the trees; their average is steadier."},
+  {q:"In k-Means, the update step sets each centroid to…",
+   opts:["The nearest data point","The mean of its assigned points","A random point","The overall data mean"],
+   a:1, why:"The mean minimises squared distance to the cluster’s points, so inertia cannot increase."},
+  {q:"PC1 explains λ₁/(λ₁+λ₂) of the variance. If ρ ≈ 0 in Lab 07, this share is…",
+   opts:["Near 100%","Near 50% — little to compress","Near 0%","Exactly 75%"],
+   a:1, why:"Uncorrelated axes carry similar variance, so no single direction dominates."},
+  {q:"Why must a scaler be fitted on training data only?",
+   opts:["It is faster","Fitting on all data leaks test information into training","Scalers cannot handle test data","It improves training accuracy"],
+   a:1, why:"Test-set statistics would influence training, making the final score dishonestly optimistic."},
+  {q:"95% of cases are negative. A model that always predicts “negative” has…",
+   opts:["95% accuracy and 0% recall","95% accuracy and 95% recall","50% accuracy","100% F1 score"],
+   a:0, why:"Accuracy flatters it while it catches nothing — exactly why we read precision, recall and F1."}
+];
+let quizAnswered=0, quizScore=0;
+function quizRender(){
+  quizAnswered=0; quizScore=0;
+  const box=$("quizBox"); box.innerHTML="";
+  QUIZ.forEach((item,qi)=>{
+    const div=document.createElement("div"); div.className="quiz-q";
+    const h=document.createElement("h4");
+    h.innerHTML="<span class=\"qn\">Q"+(qi+1)+".</span> "+item.q;
+    div.appendChild(h);
+    const opts=document.createElement("div"); opts.className="opts";
+    const fb=document.createElement("p"); fb.className="feedback"; fb.setAttribute("aria-live","polite");
+    item.opts.forEach((text,oi)=>{
+      const btn=document.createElement("button"); btn.type="button"; btn.textContent=text;
+      btn.addEventListener("click",()=>{
+        [...opts.children].forEach((b,i)=>{
+          b.disabled=true;
+          if(i===item.a) b.classList.add("correct");
+        });
+        const right=oi===item.a;
+        if(!right) btn.classList.add("wrong");
+        quizAnswered++; if(right) quizScore++;
+        fb.innerHTML="<strong class=\""+(right?"ok":"bad")+"\">"+
+          (right?"Correct ✓ ":"Not quite. ")+"</strong>"+item.why;
+        fb.classList.add("show");
+        quizUpdate();
+      });
+      opts.appendChild(btn);
+    });
+    div.appendChild(opts); div.appendChild(fb);
+    box.appendChild(div);
+  });
+  quizUpdate();
+}
+function quizUpdate(){
+  $("quizScore").textContent="Score: "+quizScore+" / "+QUIZ.length+
+    (quizAnswered===QUIZ.length
+      ? (quizScore>=10?" — excellent, lab mastered 🌙":
+         quizScore>=7?" — strong work, revisit the misses":
+                      " — good start, the labs above are your revision")
+      : "  ("+quizAnswered+" answered)");
+  $("quizProgress").style.width=(quizAnswered/QUIZ.length*100)+"%";
+}
+$("quizRestart").addEventListener("click",quizRender);
+
+/* ================= Init ================= */
+gdDraw();
+linGenerate(); linDraw();
+logDraw();
+knnDraw();
+treeDraw();
+kmReset();
+pcaDraw();
+quizRender();
+</script>
+</body>
+</html>
